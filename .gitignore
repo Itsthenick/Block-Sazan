@@ -1,0 +1,12 @@
+.DS_Store
+includes/config.local.php
+.env
+node_modules
+.next
+next-env.d.ts
+data/*.db
+data/*.db-*
+.env.local
+data/.session-secret
+data/*
+!data/.gitkeep
