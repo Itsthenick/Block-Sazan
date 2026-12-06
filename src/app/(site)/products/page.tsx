@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import '@/styles/products.css';
 import { db, type Category, type Product } from '@/lib/db';
-import { uploadUrl } from '@/lib/uploads';
+import { toFa } from '@/lib/format';
+import ProductCard from '@/components/site/ProductCard';
 
 export const metadata: Metadata = { title: 'محصولات | بلوک سازان' };
 
@@ -19,11 +19,9 @@ export default async function ProductsPage({
 
   let sql = `
     SELECT products.*, categories.name AS category_name
-    FROM products
-    LEFT JOIN categories ON categories.id = products.category_id
+    FROM products LEFT JOIN categories ON categories.id = products.category_id
     WHERE products.is_active = 1`;
   const params: (string | number)[] = [];
-
   if (search) {
     sql += ` AND (products.title LIKE ? OR products.short_description LIKE ? OR products.description LIKE ?
              OR products.dimensions LIKE ? OR categories.name LIKE ?)`;
@@ -35,63 +33,67 @@ export default async function ProductsPage({
     params.push(categoryId);
   }
   sql += ' ORDER BY products.sort_order ASC, products.id DESC';
-
   const products = db.prepare(sql).all(...params) as Product[];
 
+  const href = (cat: number) => {
+    const q = new URLSearchParams();
+    if (cat) q.set('category', String(cat));
+    if (search) q.set('search', search);
+    const qs = q.toString();
+    return qs ? `/products?${qs}` : '/products';
+  };
+
   return (
-    <main className="products-page">
-      <section className="products-hero">
-        <div className="container">
-          <h1>محصولات بلوک سازان</h1>
-          <p>مشاهده و مقایسه انواع بلوک های ساختمانی تولیدی کارخانه</p>
+    <>
+      <section className="page-head">
+        <div className="wrap">
+          <h1>محصولات</h1>
+          <p className="lead">مشخصات و تصویر همه بلوک‌هایی که تولید می‌کنیم. برای قیمت روز، روی هر محصول بزنید.</p>
         </div>
       </section>
 
-      <section className="products-section">
-        <div className="container">
-          <form method="GET" className="products-filter">
-            <input type="text" name="search" placeholder="جستجو در محصولات..." defaultValue={search} />
-            <select name="category" defaultValue={String(categoryId)}>
-              <option value="0">همه دسته بندی ها</option>
+      <section className="section" style={{ paddingTop: 32 }}>
+        <div className="wrap">
+          <div className="filters">
+            <nav className="chips" aria-label="فیلتر دسته‌بندی">
+              <Link href={href(0)} className="chip" aria-current={categoryId === 0}>
+                همه
+              </Link>
               {categories.map((c) => (
-                <option key={c.id} value={c.id}>
+                <Link key={c.id} href={href(c.id)} className="chip" aria-current={categoryId === c.id}>
                   {c.name}
-                </option>
+                </Link>
               ))}
-            </select>
-            <button type="submit">جستجو</button>
-          </form>
+            </nav>
 
-          <div className="products-count">{products.length} محصول یافت شد</div>
-
-          <div className="products-grid">
-            {products.length > 0 ? (
-              products.map((product) => {
-                const img = uploadUrl('products', product.main_image);
-                return (
-                  <div key={product.id} className="product-card reveal">
-                    {img && (
-                      <div className="product-image">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={img} alt={product.title} />
-                      </div>
-                    )}
-                    {product.category_name && <span className="product-category">{product.category_name}</span>}
-                    <h3>{product.title}</h3>
-                    {product.short_description && <p>{product.short_description}</p>}
-                    {product.dimensions && <div className="product-dimensions">ابعاد: {product.dimensions}</div>}
-                    <Link href={`/product/${product.id}`} className="product-btn">
-                      مشاهده جزئیات
-                    </Link>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="empty-products">محصولی یافت نشد.</div>
-            )}
+            <form method="GET" className="search" role="search">
+              {categoryId > 0 && <input type="hidden" name="category" value={categoryId} />}
+              <input type="search" name="search" placeholder="جستجو در محصولات" defaultValue={search} aria-label="جستجو در محصولات" />
+              <button type="submit">جستجو</button>
+            </form>
           </div>
+
+          <p className="result-count" aria-live="polite">
+            {toFa(products.length)} محصول
+          </p>
+
+          {products.length > 0 ? (
+            <div className="pgrid">
+              {products.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          ) : (
+            <div className="empty">
+              <h3>محصولی پیدا نشد</h3>
+              <p className="muted">عبارت جستجو یا دسته‌بندی را تغییر دهید، یا فیلتر را بردارید.</p>
+              <Link href="/products" className="btn btn--line">
+                نمایش همه محصولات
+              </Link>
+            </div>
+          )}
         </div>
       </section>
-    </main>
+    </>
   );
 }

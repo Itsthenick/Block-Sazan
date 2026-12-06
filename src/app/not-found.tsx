@@ -1,51 +1,24 @@
 import Link from 'next/link';
-import '@/styles/site.css';
-import '@/styles/not-found.css';
-import { getSettings } from '@/lib/db';
-import { uploadUrl } from '@/lib/uploads';
+import SiteShell from '@/components/site/SiteShell';
+import BlockSection from '@/components/site/BlockSection';
 
 export const dynamic = 'force-dynamic';
 
 export default function NotFound() {
-  const logo = uploadUrl('logo', getSettings().logo);
   return (
-    <main className="error-page">
-      <section className="error-card">
-        <div className="error-logo">
-          {logo ? (
-            <Link href="/">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={logo} alt="لوگوی بلوک سازان" />
-            </Link>
-          ) : (
-            <Link href="/" className="error-brand">
-              بلوک سازان
-            </Link>
-          )}
+    <SiteShell withCta={false}>
+      <section className="wrap lost">
+        <div className="on-dark" style={{ width: 'min(320px, 70%)', margin: '0 auto 24px', padding: 20, background: 'var(--concrete)', borderRadius: 2 }}>
+          <BlockSection />
         </div>
-
-        <div className="block-icon">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/favicon.png" alt="بلوک آبی" />
+        <div className="num">۴۰۴</div>
+        <h1 style={{ fontSize: '1.6rem', marginTop: 8 }}>این صفحه پیدا نشد</h1>
+        <p className="muted">آدرس را دوباره بررسی کنید. ممکن است صفحه حذف یا جابه‌جا شده باشد.</p>
+        <div className="actions">
+          <Link href="/" className="btn btn--primary">بازگشت به صفحه اصلی</Link>
+          <Link href="/products" className="btn btn--line">مشاهده محصولات</Link>
         </div>
-
-        <h1 className="error-code">404</h1>
-        <h2 className="error-title">صفحه مورد نظر پیدا نشد</h2>
-        <p className="error-text">
-          احتمالاً آدرس را اشتباه وارد کرده‌اید، صفحه حذف شده یا به آدرس دیگری منتقل شده است.
-        </p>
-
-        <div className="error-actions">
-          <Link href="/" className="error-btn primary">
-            بازگشت به صفحه اصلی
-          </Link>
-          <Link href="/products" className="error-btn secondary">
-            مشاهده محصولات
-          </Link>
-        </div>
-
-        <div className="error-footer">خطای ۴۰۴ — بلوک سازان</div>
       </section>
-    </main>
+    </SiteShell>
   );
 }

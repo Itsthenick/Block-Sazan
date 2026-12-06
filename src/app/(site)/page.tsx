@@ -2,66 +2,131 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { db, getSettings, type HomepageSection, type Product } from '@/lib/db';
 import { uploadUrl } from '@/lib/uploads';
+import { telHref, toFa } from '@/lib/format';
 import Nl2br from '@/components/Nl2br';
+import BlockSection from '@/components/site/BlockSection';
+import ProductCard from '@/components/site/ProductCard';
+import { PhoneIcon } from '@/components/site/Icons';
 
-export const metadata: Metadata = { title: 'تولید و فروش بلوک ساختمانی' };
+export const metadata: Metadata = { title: 'بلوک سازان | تولید و فروش بلوک ساختمانی' };
 
 export default function HomePage() {
-  const settings = getSettings();
+  const s = getSettings();
 
   const featured = db
-    .prepare('SELECT * FROM products WHERE is_active = 1 AND is_featured = 1 ORDER BY sort_order ASC')
+    .prepare(
+      `SELECT products.*, categories.name AS category_name FROM products
+       LEFT JOIN categories ON categories.id = products.category_id
+       WHERE products.is_active = 1 AND products.is_featured = 1
+       ORDER BY products.sort_order ASC, products.id DESC LIMIT 8`
+    )
     .all() as Product[];
+
+  const categories = db
+    .prepare(
+      `SELECT c.id, c.name, COUNT(p.id) AS n FROM categories c
+       LEFT JOIN products p ON p.category_id = c.id AND p.is_active = 1
+       GROUP BY c.id HAVING n > 0 ORDER BY c.name`
+    )
+    .all() as { id: number; name: string; n: number }[];
 
   const sections = db
     .prepare('SELECT * FROM homepage_sections WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')
     .all() as HomepageSection[];
 
-  const heroImage = uploadUrl('hero', settings.hero_image);
+  const heroImage = uploadUrl('hero', s.hero_image);
+  const tel = telHref(s.phone);
+  const locationImage = uploadUrl('location', s.location_image);
 
   return (
     <>
-      <section
-        className="hero"
-        style={
-          heroImage
-            ? {
-                background: `linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.75)), url('${heroImage}')`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }
-            : undefined
-        }
-      >
-        <div className="hero-content">
-          <h1>{settings.hero_title ?? 'تولید و فروش انواع بلوک ساختمانی'}</h1>
-          <p>{settings.hero_subtitle ?? 'تولید مستقیم از کارخانه با کیفیت بالا و ارسال سریع'}</p>
-          <div className="hero-buttons">
-            <Link href="/products" className="btn">
-              مشاهده محصولات
-            </Link>
-            <Link href="/contact" className="btn-outline">
-              تماس با ما
+      <section className="hero on-dark">
+        <div className="wrap">
+          <div className="hero-in">
+            <h1>{s.hero_title || 'تولید و فروش انواع بلوک ساختمانی'}</h1>
+            <p className="lead">{s.hero_subtitle || 'تولید مستقیم از کارخانه با کیفیت بالا و ارسال سریع'}</p>
+            <div className="hero-actions">
+              <Link href="/products" className="btn btn--primary">
+                مشاهده محصولات
+              </Link>
+              {tel ? (
+                <a href={tel} className="btn btn--ghost">
+                  <PhoneIcon />
+                  <span dir="ltr">{s.phone}</span>
+                </a>
+              ) : (
+                <Link href="/contact" className="btn btn--ghost">
+                  تماس با ما
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="hero-visual">
+            {heroImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="hero-photo" src={heroImage} alt="" />
+            ) : (
+              <BlockSection />
+            )}
+          </div>
+        </div>
+        <span className="teeth" aria-hidden="true" />
+      </section>
+
+      {categories.length > 0 && (
+        <section className="section">
+          <div className="wrap">
+            <div className="section-head">
+              <h2>دسته‌بندی محصولات</h2>
+            </div>
+            <nav className="cat-list" aria-label="دسته‌بندی محصولات">
+              {categories.map((c) => (
+                <Link key={c.id} href={`/products?category=${c.id}`}>
+                  <span>{c.name}</span>
+                  <span className="count">{toFa(c.n)} محصول</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </section>
+      )}
+
+      <section className="section" style={categories.length ? { paddingTop: 0 } : undefined}>
+        <div className="wrap">
+          <div className="section-head">
+            <h2>محصولات منتخب</h2>
+            <Link href="/products" className="text-link">
+              همه محصولات
             </Link>
           </div>
+          {featured.length > 0 ? (
+            <div className="pgrid">
+              {featured.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          ) : (
+            <p className="muted">هنوز محصول منتخبی انتخاب نشده است. از بخش «همه محصولات» فهرست کامل را ببینید.</p>
+          )}
         </div>
       </section>
 
       {sections.length > 0 && (
-        <section className="homepage-sections">
-          <div className="container">
-            {sections.map((section, index) => {
-              const img = uploadUrl('homepage', section.image);
+        <section className="section section--slab">
+          <div className="wrap">
+            {sections.map((sec) => {
+              const img = uploadUrl('homepage', sec.image);
               return (
-                <div key={section.id} className={`homepage-block reveal ${index % 2 ? 'reverse' : ''}`}>
-                  <div className="homepage-block-image">
+                <div key={sec.id} className="story">
+                  <div className="story-img">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {img && <img src={img} alt={section.title} />}
+                    {img && <img src={img} alt="" loading="lazy" decoding="async" />}
                   </div>
-                  <div className="homepage-block-content">
-                    <h2>{section.title}</h2>
+                  <div className="prose">
+                    <h2>{sec.title}</h2>
                     <p>
-                      <Nl2br text={section.description} />
+                      <Nl2br text={sec.description} />
                     </p>
                   </div>
                 </div>
@@ -71,64 +136,42 @@ export default function HomePage() {
         </section>
       )}
 
-      <section className="featured-products reveal">
-        <div className="container">
-          <h2>محصولات منتخب</h2>
-          <div className="products-grid">
-            {featured.length > 0 ? (
-              featured.map((product) => {
-                const img = uploadUrl('products', product.main_image);
-                return (
-                  <div key={product.id} className="product-card reveal">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {img && <img src={img} alt={product.title} />}
-                    <h3>{product.title}</h3>
-                    <p>{product.short_description}</p>
-                    <Link href={`/product/${product.id}`} className="product-btn">
-                      مشاهده جزئیات
-                    </Link>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="empty-products">در حال حاضر محصول منتخبی برای نمایش وجود ندارد.</div>
-            )}
-          </div>
+      <section className="section">
+        <div className="wrap">
+          <ul className="claims">
+            <li>تولید مستقیم</li>
+            <li>ارسال سریع</li>
+            <li>کیفیت بالا</li>
+            <li>قیمت رقابتی</li>
+          </ul>
         </div>
       </section>
 
-      {(settings.workshop_text || settings.location_image || settings.workshop_address) && (
-        <section className="workshop-section reveal">
-          <div className="container">
-            <h2>کارگاه تولید</h2>
-            {settings.workshop_text && (
-              <p>
-                <Nl2br text={settings.workshop_text} />
-              </p>
-            )}
-            {settings.location_image && (
-              <div className="workshop-image">
+      {(s.workshop_text || locationImage || s.workshop_address) && (
+        <section className="section section--slab">
+          <div className="wrap workshop">
+            <div className="prose">
+              <h2>کارگاه تولید</h2>
+              {s.workshop_text && (
+                <p style={{ marginTop: 14 }}>
+                  <Nl2br text={s.workshop_text} />
+                </p>
+              )}
+              {s.workshop_address && (
+                <p className="address">
+                  <Nl2br text={s.workshop_address} />
+                </p>
+              )}
+            </div>
+            {locationImage && (
+              <div className="workshop-img">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={uploadUrl('location', settings.location_image)!} alt="کارگاه تولید" />
-              </div>
-            )}
-            {settings.workshop_address && (
-              <div className="workshop-address">
-                📍 <Nl2br text={settings.workshop_address} />
+                <img src={locationImage} alt="کارگاه تولید" loading="lazy" decoding="async" />
               </div>
             )}
           </div>
         </section>
       )}
-
-      <section className="features-section reveal">
-        <div className="container">
-          <div className="feature-card reveal">🏭 تولید مستقیم</div>
-          <div className="feature-card reveal">🚚 ارسال سریع</div>
-          <div className="feature-card reveal">⭐ کیفیت بالا</div>
-          <div className="feature-card reveal">💰 قیمت رقابتی</div>
-        </div>
-      </section>
     </>
   );
 }
