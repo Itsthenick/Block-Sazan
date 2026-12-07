@@ -9,6 +9,8 @@
     "admin:create": "tsx scripts/create-admin.ts"
   },
   "dependencies": {
+    "@fontsource-variable/noto-kufi-arabic": "^5.3.1",
+    "@fontsource-variable/vazirmatn": "^5.3.1",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
     "jose": "^6.3.0",
