@@ -141,7 +141,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       </div>
 
       {related.length > 0 && (
-        <section className="section section--slab">
+        <section className="section">
           <div className="wrap">
             <div className="section-head">
               <h2>محصولات مشابه</h2>

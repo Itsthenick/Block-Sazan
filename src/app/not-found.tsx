@@ -8,7 +8,7 @@ export default function NotFound() {
   return (
     <SiteShell withCta={false}>
       <section className="wrap lost">
-        <div className="on-dark" style={{ width: 'min(320px, 70%)', margin: '0 auto 24px', padding: 20, background: 'var(--concrete)', borderRadius: 2 }}>
+        <div className="on-dark" style={{ width: 'min(340px, 78%)', margin: '0 auto 24px', padding: 20, borderRadius: 28, background: 'radial-gradient(260px 160px at 20% 0%, rgba(58,107,255,.5), transparent 65%), #16181b' }}>
           <BlockSection />
         </div>
         <div className="num">۴۰۴</div>

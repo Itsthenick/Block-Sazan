@@ -6,7 +6,7 @@ import { telHref, toFa } from '@/lib/format';
 import Nl2br from '@/components/Nl2br';
 import BlockSection from '@/components/site/BlockSection';
 import ProductCard from '@/components/site/ProductCard';
-import { PhoneIcon } from '@/components/site/Icons';
+import { PhoneIcon, ArrowIcon, FactoryIcon, TruckIcon, ShieldIcon, TagIcon } from '@/components/site/Icons';
 
 export const metadata: Metadata = { title: 'بلوک سازان | تولید و فروش بلوک ساختمانی' };
 
@@ -67,8 +67,12 @@ export default function HomePage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img className="hero-photo" src={heroImage} alt="" />
             ) : (
-              <BlockSection />
+              <div className="hero-glass">
+                <BlockSection />
+              </div>
             )}
+            <span className="hero-badge hero-badge--a">تولید مستقیم</span>
+            <span className="hero-badge hero-badge--b">ارسال به سراسر کشور</span>
           </div>
         </div>
         <span className="teeth" aria-hidden="true" />
@@ -80,11 +84,16 @@ export default function HomePage() {
             <div className="section-head">
               <h2>دسته‌بندی محصولات</h2>
             </div>
-            <nav className="cat-list" aria-label="دسته‌بندی محصولات">
+            <nav className="cat-grid" aria-label="دسته‌بندی محصولات">
               {categories.map((c) => (
-                <Link key={c.id} href={`/products?category=${c.id}`}>
-                  <span>{c.name}</span>
-                  <span className="count">{toFa(c.n)} محصول</span>
+                <Link key={c.id} href={`/products?category=${c.id}`} className="cat-tile">
+                  <span className="cat-name">{c.name}</span>
+                  <span className="cat-meta">
+                    <span className="cat-count">{toFa(c.n)} محصول</span>
+                    <span className="cat-go">
+                      <ArrowIcon />
+                    </span>
+                  </span>
                 </Link>
               ))}
             </nav>
@@ -139,10 +148,10 @@ export default function HomePage() {
       <section className="section">
         <div className="wrap">
           <ul className="claims">
-            <li>تولید مستقیم</li>
-            <li>ارسال سریع</li>
-            <li>کیفیت بالا</li>
-            <li>قیمت رقابتی</li>
+            <li><span className="claim-icon"><FactoryIcon /></span>تولید مستقیم</li>
+            <li><span className="claim-icon"><TruckIcon /></span>ارسال سریع</li>
+            <li><span className="claim-icon"><ShieldIcon /></span>کیفیت بالا</li>
+            <li><span className="claim-icon"><TagIcon /></span>قیمت رقابتی</li>
           </ul>
         </div>
       </section>

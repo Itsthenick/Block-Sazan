@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { uploadUrl } from '@/lib/uploads';
 import type { Product } from '@/lib/db';
+import { ArrowIcon } from './Icons';
 
 export default function ProductCard({ product: p }: { product: Product }) {
   const img = uploadUrl('products', p.main_image);
@@ -13,11 +14,16 @@ export default function ProductCard({ product: p }: { product: Product }) {
         ) : (
           <div className="pcard-empty">بدون تصویر</div>
         )}
+        {p.category_name && <span className="pcard-pill">{p.category_name}</span>}
       </div>
       <div className="pcard-body">
-        {p.category_name && <span className="pcard-cat">{p.category_name}</span>}
-        <h3>{p.title}</h3>
-        {p.dimensions && <p className="pcard-spec">ابعاد: {p.dimensions}</p>}
+        <div>
+          <h3>{p.title}</h3>
+          {p.dimensions && <p className="pcard-spec">ابعاد: {p.dimensions}</p>}
+        </div>
+        <span className="pcard-go">
+          <ArrowIcon size={16} />
+        </span>
       </div>
     </Link>
   );
