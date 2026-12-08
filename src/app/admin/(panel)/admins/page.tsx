@@ -1,12 +1,15 @@
-import Link from 'next/link';
-import '@/styles/admin-admins.css';
+import AdminHeader from '@/components/admin/AdminHeader';
 import ActionForm from '@/components/admin/ActionForm';
 import ConfirmForm from '@/components/admin/ConfirmForm';
+import Field, { Card, Empty } from '@/components/admin/Field';
+import { Icons } from '@/components/admin/icons';
 import { getAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { toFa } from '@/lib/format';
+import { jalaliFromDb } from '@/lib/jalali';
 import { addAdmin, changePassword, deleteAdmin } from '../../actions/admins';
 
-export const metadata = { title: 'مدیریت مدیران' };
+export const metadata = { title: 'مدیران' };
 
 export default async function AdminsPage() {
   const me = await getAdmin();
@@ -17,101 +20,94 @@ export default async function AdminsPage() {
   }[];
 
   return (
-    <div className="page-admins">
-      <div className="container">
-        <div className="page-header">
-          <div>
-            <h2>مدیریت مدیران</h2>
-            <p>افزودن و حذف حساب‌های مدیر پنل</p>
-          </div>
-          <Link href="/admin" className="back-btn">
-            بازگشت به داشبورد
-          </Link>
-        </div>
+    <>
+      <AdminHeader title="مدیران" subtitle="کسانی که می‌توانند وارد این پنل شوند." />
 
-        <div className="admins-layout">
-          <div>
-            <div className="panel-box">
-              <h3>افزودن مدیر جدید</h3>
-              <ActionForm action={addAdmin} resetOnSuccess>
-                <div className="form-group">
-                  <label htmlFor="username">نام کاربری</label>
-                  <input type="text" id="username" name="username" minLength={3} required autoComplete="off" />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="password">رمز عبور</label>
-                  <input type="password" id="password" name="password" minLength={6} required autoComplete="new-password" />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="password_confirm">تکرار رمز عبور</label>
-                  <input type="password" id="password_confirm" name="password_confirm" minLength={6} required autoComplete="new-password" />
-                </div>
-                <button type="submit" className="submit-btn">
+      <div className="a-two">
+        <div>
+          <Card title="افزودن مدیر">
+            <ActionForm action={addAdmin} resetOnSuccess>
+              <div className="a-stack">
+                <Field label="نام کاربری" htmlFor="username" hint="دست‌کم ۳ حرف">
+                  <input type="text" id="username" name="username" minLength={3} required autoComplete="off" dir="ltr" />
+                </Field>
+                <Field label="رمز عبور" htmlFor="password" hint="دست‌کم ۶ کاراکتر">
+                  <input type="password" id="password" name="password" minLength={6} required autoComplete="new-password" dir="ltr" />
+                </Field>
+                <Field label="تکرار رمز عبور" htmlFor="password_confirm">
+                  <input type="password" id="password_confirm" name="password_confirm" minLength={6} required autoComplete="new-password" dir="ltr" />
+                </Field>
+              </div>
+              <div className="a-form-actions">
+                <button type="submit" className="a-btn primary btn">
                   افزودن مدیر
                 </button>
-              </ActionForm>
-            </div>
+              </div>
+            </ActionForm>
+          </Card>
 
-            <div className="panel-box" style={{ marginTop: 20 }}>
-              <h3>تغییر رمز عبور من</h3>
-              <ActionForm action={changePassword} resetOnSuccess>
-                <div className="form-group">
-                  <label htmlFor="current_password">رمز فعلی</label>
-                  <input type="password" id="current_password" name="current_password" required autoComplete="current-password" />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="new_password">رمز جدید</label>
-                  <input type="password" id="new_password" name="new_password" minLength={6} required autoComplete="new-password" />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="new_password_confirm">تکرار رمز جدید</label>
-                  <input type="password" id="new_password_confirm" name="new_password_confirm" minLength={6} required autoComplete="new-password" />
-                </div>
-                <button type="submit" className="submit-btn">
+          <Card title="تغییر رمز عبور من">
+            <ActionForm action={changePassword} resetOnSuccess>
+              <div className="a-stack">
+                <Field label="رمز فعلی" htmlFor="current_password">
+                  <input type="password" id="current_password" name="current_password" required autoComplete="current-password" dir="ltr" />
+                </Field>
+                <Field label="رمز جدید" htmlFor="new_password">
+                  <input type="password" id="new_password" name="new_password" minLength={6} required autoComplete="new-password" dir="ltr" />
+                </Field>
+                <Field label="تکرار رمز جدید" htmlFor="new_password_confirm">
+                  <input type="password" id="new_password_confirm" name="new_password_confirm" minLength={6} required autoComplete="new-password" dir="ltr" />
+                </Field>
+              </div>
+              <div className="a-form-actions">
+                <button type="submit" className="a-btn primary btn">
                   تغییر رمز
                 </button>
-              </ActionForm>
-            </div>
-          </div>
-
-          <div className="panel-box">
-            <h3>فهرست مدیران</h3>
-            <div className="table-wrapper">
-              {admins.length > 0 ? (
-                <table className="admins-table">
-                  <thead>
-                    <tr>
-                      <th>نام کاربری</th>
-                      <th>تاریخ ایجاد</th>
-                      <th>عملیات</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {admins.map((a) => (
-                      <tr key={a.id}>
-                        <td>
-                          {a.username}
-                          {a.id === me?.id && <span className="current-admin">حساب فعلی</span>}
-                        </td>
-                        <td>{a.created_at}</td>
-                        <td>
-                          <ConfirmForm action={deleteAdmin.bind(null, a.id)} message="این مدیر حذف شود؟">
-                            <button type="submit" className="delete-btn" disabled={a.id === me?.id || admins.length <= 1}>
-                              حذف
-                            </button>
-                          </ConfirmForm>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <div className="empty-state">مدیری ثبت نشده است.</div>
-              )}
-            </div>
-          </div>
+              </div>
+            </ActionForm>
+          </Card>
         </div>
+
+        <section className="a-card flush">
+          <div className="a-count">{toFa(admins.length)} مدیر</div>
+          {admins.length > 0 ? (
+            <table className="a-table">
+              <thead>
+                <tr>
+                  <th>نام کاربری</th>
+                  <th>تاریخ ایجاد</th>
+                  <th className="end">عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {admins.map((a) => (
+                  <tr key={a.id}>
+                    <td>
+                      <strong>{a.username}</strong> {a.id === me?.id && <span className="a-badge you">حساب فعلی</span>}
+                    </td>
+                    <td className="num">{toFa(jalaliFromDb(a.created_at))}</td>
+                    <td className="end">
+                      <ConfirmForm action={deleteAdmin.bind(null, a.id)} title="حذف مدیر" message={`«${a.username}» دیگر نمی‌تواند وارد پنل شود.`}>
+                        <button
+                          type="submit"
+                          className="a-icon-btn danger delete-btn"
+                          disabled={a.id === me?.id || admins.length <= 1}
+                          aria-label={`حذف ${a.username}`}
+                          title={a.id === me?.id ? 'حساب فعلی را نمی‌توان حذف کرد' : undefined}
+                        >
+                          <Icons.trash />
+                        </button>
+                      </ConfirmForm>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <Empty title="مدیری ثبت نشده است" />
+          )}
+        </section>
       </div>
-    </div>
+    </>
   );
 }

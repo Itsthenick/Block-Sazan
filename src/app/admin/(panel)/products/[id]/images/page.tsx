@@ -2,7 +2,11 @@ import { notFound } from 'next/navigation';
 import AdminHeader from '@/components/admin/AdminHeader';
 import ActionForm from '@/components/admin/ActionForm';
 import ConfirmForm from '@/components/admin/ConfirmForm';
+import { Card, Empty } from '@/components/admin/Field';
+import ImageField from '@/components/admin/ImageField';
+import { Icons } from '@/components/admin/icons';
 import { db, type Product, type ProductImage } from '@/lib/db';
+import { toFa } from '@/lib/format';
 import { uploadUrl } from '@/lib/uploads';
 import { addGalleryImage, deleteGalleryImage } from '../../../../actions/products';
 
@@ -21,45 +25,50 @@ export default async function ProductImagesPage({ params }: { params: Promise<{ 
 
   return (
     <>
-      <AdminHeader title="گالری تصاویر" subtitle={product.title} links={[{ href: '/admin/products', label: 'بازگشت' }]} />
+      <AdminHeader
+        title="گالری تصاویر"
+        subtitle={product.title}
+        back={{ href: '/admin/products', label: 'محصولات' }}
+        links={[{ href: `/admin/products/${productId}`, label: 'ویرایش محصول', icon: 'edit' }]}
+      />
 
-      <div className="card form-card">
+      <Card title="افزودن تصویر" text="تصاویر اضافه در صفحه محصول به‌صورت گالری نمایش داده می‌شوند.">
         <ActionForm action={addGalleryImage.bind(null, productId)} multipart resetOnSuccess>
-          <div className="input-group">
-            <input type="file" name="image" accept="image/png, image/jpeg, image/webp" required />
+          <div className="a-grid">
+            <ImageField name="image" label="تصویر جدید" wide />
           </div>
-          <button type="submit" className="btn">
-            آپلود تصویر
-          </button>
+          <div className="a-form-actions">
+            <button type="submit" className="a-btn primary">
+              <Icons.upload /> آپلود تصویر
+            </button>
+          </div>
         </ActionForm>
-      </div>
+      </Card>
 
-      <div className="card table-card">
-        <h3>تصاویر محصول</h3>
+      <section className="a-card flush">
+        <div className="a-count">{images.length ? `${toFa(images.length)} تصویر در گالری` : 'گالری'}</div>
         {images.length > 0 ? (
-          <div className="product-grid">
+          <div className="a-tiles">
             {images.map((img) => (
-              <div key={img.id} className="product-admin-card">
-                <div className="product-admin-image">
+              <div key={img.id} className="a-tile">
+                <div className="a-tile-img">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={uploadUrl('products', img.image_name)!} alt="" />
                 </div>
-                <div className="product-admin-content">
-                  <div className="product-admin-actions">
-                    <ConfirmForm action={deleteGalleryImage.bind(null, productId, img.id)} message="این تصویر حذف شود؟">
-                      <button type="submit" className="action-btn delete-btn">
-                        حذف تصویر
-                      </button>
-                    </ConfirmForm>
-                  </div>
+                <div className="a-tile-body">
+                  <ConfirmForm action={deleteGalleryImage.bind(null, productId, img.id)} title="حذف تصویر" message="این تصویر از گالری حذف می‌شود.">
+                    <button type="submit" className="a-icon-btn danger delete-btn">
+                      <Icons.trash /> حذف تصویر
+                    </button>
+                  </ConfirmForm>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p>هنوز تصویری برای این محصول ثبت نشده است.</p>
+          <Empty title="گالری خالی است" text="اولین تصویر را از فرم بالا اضافه کنید." />
         )}
-      </div>
+      </section>
     </>
   );
 }

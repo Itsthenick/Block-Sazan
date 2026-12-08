@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import AdminHeader from '@/components/admin/AdminHeader';
+import { Empty } from '@/components/admin/Field';
+import { Icons } from '@/components/admin/icons';
 import ConfirmForm from '@/components/admin/ConfirmForm';
 import { db, type Category, type Product } from '@/lib/db';
+import { toFa } from '@/lib/format';
 import { uploadUrl } from '@/lib/uploads';
 import { deleteProduct } from '../../actions/products';
 
@@ -37,93 +40,135 @@ export default async function AdminProducts({
 
   const products = db.prepare(sql).all(...params) as Product[];
 
+  const filtered = !!(search || categoryFilter || status);
+
   return (
     <>
       <AdminHeader
-        title="مدیریت محصولات"
-        subtitle="محصولات سایت را از این بخش مدیریت کنید."
-        links={[
-          { href: '/admin/products/new', label: 'افزودن محصول' },
-          { href: '/admin', label: 'داشبورد' },
-        ]}
+        title="محصولات"
+        subtitle="محصولات نمایش داده‌شده در سایت را اضافه، ویرایش یا مخفی کنید."
+        links={[{ href: '/admin/products/new', label: 'افزودن محصول', primary: true, icon: 'plus' }]}
       />
 
-      <div className="card filter-card">
-        <form method="GET" className="admin-filter-form">
-          <div className="input-group">
-            <input type="text" name="search" placeholder="جستجوی محصول، دسته‌بندی یا ابعاد..." defaultValue={search} />
+      <section className="a-card flush">
+        <form method="GET" className="a-filter">
+          <input type="search" name="search" placeholder="جستجوی نام، دسته‌بندی یا ابعاد…" defaultValue={search} aria-label="جستجو" />
+          <select name="category_id" defaultValue={String(categoryFilter)} aria-label="دسته‌بندی">
+            <option value="0">همه دسته‌بندی‌ها</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <select name="status" defaultValue={status} aria-label="وضعیت">
+            <option value="">همه وضعیت‌ها</option>
+            <option value="active">فقط فعال‌ها</option>
+            <option value="inactive">فقط غیرفعال‌ها</option>
+          </select>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <button type="submit" className="a-btn primary small">
+              <Icons.search /> جستجو
+            </button>
+            {filtered && (
+              <Link href="/admin/products" className="a-clear">
+                حذف فیلتر
+              </Link>
+            )}
           </div>
-          <div className="input-group">
-            <select name="category_id" defaultValue={String(categoryFilter)}>
-              <option value="0">همه دسته‌بندی‌ها</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="input-group">
-            <select name="status" defaultValue={status}>
-              <option value="">همه وضعیت‌ها</option>
-              <option value="active">فقط فعال‌ها</option>
-              <option value="inactive">فقط غیرفعال‌ها</option>
-            </select>
-          </div>
-          <button type="submit" className="btn filter-btn">
-            جستجو
-          </button>
-          <Link href="/admin/products" className="clear-filter-btn">
-            حذف فیلتر
-          </Link>
         </form>
-      </div>
 
-      <div className="card table-card">
-        <h3>لیست محصولات</h3>
         {products.length > 0 ? (
-          <div className="product-grid">
-            {products.map((p) => {
-              const img = uploadUrl('products', p.main_image);
-              return (
-                <div key={p.id} className="product-admin-card">
-                  <div className="product-admin-image">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {img ? <img src={img} alt={p.title} /> : <span>بدون عکس</span>}
-                  </div>
-                  <div className="product-admin-content">
-                    <h3>{p.title}</h3>
-                    <p className="product-admin-meta">{p.category_name ?? 'بدون دسته‌بندی'}</p>
-                    {p.dimensions && <p className="product-admin-dimensions">ابعاد: {p.dimensions}</p>}
-                    <div className="product-admin-footer">
-                      <span className={`status-badge ${p.is_active ? 'active' : 'inactive'}`}>
-                        {p.is_active ? 'فعال' : 'غیرفعال'}
-                      </span>
-                      {!!p.is_featured && <span className="featured-badge">⭐ محصول منتخب</span>}
-                      <span className="sort-badge">ترتیب: {p.sort_order}</span>
-                    </div>
-                    <div className="product-admin-actions">
-                      <Link href={`/admin/products/${p.id}`} className="action-btn edit-btn">
-                        ویرایش
-                      </Link>
-                      <Link href={`/admin/products/${p.id}/images`} className="action-btn">
-                        گالری تصاویر
-                      </Link>
-                      <ConfirmForm action={deleteProduct.bind(null, p.id)} message="این محصول حذف شود؟">
-                        <button type="submit" className="action-btn delete-btn">
-                          حذف
-                        </button>
-                      </ConfirmForm>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <>
+            <div className="a-count">{toFa(products.length)} محصول</div>
+            <div className="a-table-wrap">
+              <table className="a-table">
+                <thead>
+                  <tr>
+                    <th>محصول</th>
+                    <th>ابعاد</th>
+                    <th>وضعیت</th>
+                    <th>ترتیب</th>
+                    <th className="end">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.map((p) => {
+                    const img = uploadUrl('products', p.main_image);
+                    return (
+                      <tr key={p.id} className="product-admin-card">
+                        <td>
+                          <div className="a-prod">
+                            {img ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={img} alt="" className="a-thumb" />
+                            ) : (
+                              <span className="a-thumb-ph">
+                                <Icons.images />
+                              </span>
+                            )}
+                            <div>
+                              <strong>{p.title}</strong>
+                              <span>{p.category_name ?? 'بدون دسته‌بندی'}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>{p.dimensions ? toFa(p.dimensions) : '—'}</td>
+                        <td>
+                          <div className="a-tile-meta">
+                            <span className={`a-badge ${p.is_active ? 'on' : 'off'}`}>{p.is_active ? 'فعال' : 'مخفی'}</span>
+                            {!!p.is_featured && <span className="a-badge star">منتخب</span>}
+                          </div>
+                        </td>
+                        <td className="num">{toFa(p.sort_order)}</td>
+                        <td className="end">
+                          <div className="a-row-actions">
+                            <Link href={`/admin/products/${p.id}`} className="a-icon-btn">
+                              <Icons.edit /> <span className="lbl">ویرایش</span>
+                            </Link>
+                            <Link href={`/admin/products/${p.id}/images`} className="a-icon-btn" title="گالری تصاویر">
+                              <Icons.images /> <span className="lbl">گالری</span>
+                            </Link>
+                            <ConfirmForm
+                              action={deleteProduct.bind(null, p.id)}
+                              title="حذف محصول"
+                              message={`«${p.title}» همراه با تصاویرش برای همیشه حذف می‌شود.`}
+                            >
+                              <button type="submit" className="a-icon-btn danger delete-btn" aria-label={`حذف ${p.title}`}>
+                                <Icons.trash />
+                              </button>
+                            </ConfirmForm>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ) : filtered ? (
+          <Empty
+            title="محصولی پیدا نشد"
+            text="جستجو یا فیلترها را تغییر دهید."
+            action={
+              <Link href="/admin/products" className="a-btn ghost small">
+                حذف فیلترها
+              </Link>
+            }
+          />
         ) : (
-          <p>محصولی با این مشخصات پیدا نشد.</p>
+          <Empty
+            title="هنوز محصولی اضافه نشده"
+            text="اولین محصول را اضافه کنید تا در سایت نمایش داده شود."
+            action={
+              <Link href="/admin/products/new" className="a-btn primary small">
+                افزودن محصول
+              </Link>
+            }
+          />
         )}
-      </div>
+      </section>
     </>
   );
 }
