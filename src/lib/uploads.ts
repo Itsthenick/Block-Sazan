@@ -1,12 +1,27 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import sharp from 'sharp';
 
 export const UPLOAD_ROOT = process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads');
 
 export type UploadDir = 'products' | 'logo' | 'hero' | 'location' | 'homepage' | 'about';
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 15 * 1024 * 1024; // input cap; images are shrunk before saving
+
+/** Longest side in px per folder, and WebP quality. */
+const MAX_SIDE: Record<UploadDir, number> = { logo: 600, hero: 2000, location: 1600, about: 1600, homepage: 1600, products: 1600 };
+const QUALITY = 80;
+
+/** Resize + convert to WebP (keeps transparency, applies EXIF rotation, strips metadata). */
+export async function optimizeImage(input: Buffer, dir: UploadDir): Promise<Buffer> {
+  const side = MAX_SIDE[dir];
+  return sharp(input, { limitInputPixels: 80_000_000 })
+    .rotate()
+    .resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: QUALITY, effort: 5 })
+    .toBuffer();
+}
 const EXT_OK = ['jpg', 'jpeg', 'png', 'webp'];
 
 function sniff(buf: Buffer): string | null {
@@ -26,16 +41,23 @@ export async function saveUpload(file: File | null | undefined, dir: UploadDir):
 
   const ext = path.extname(file.name).slice(1).toLowerCase();
   if (!EXT_OK.includes(ext)) return { error: 'فرمت عکس باید jpg، jpeg، png یا webp باشد.' };
-  if (file.size > MAX_BYTES) return { error: 'حجم عکس نباید بیشتر از ۵ مگابایت باشد.' };
+  if (file.size > MAX_BYTES) return { error: 'حجم عکس نباید بیشتر از ۱۵ مگابایت باشد.' };
 
   const buf = Buffer.from(await file.arrayBuffer());
   const real = sniff(buf);
   if (!real) return { error: 'فایل انتخاب‌شده یک عکس معتبر نیست.' };
 
-  const name = `${dir}_${crypto.randomBytes(8).toString('hex')}.${real}`;
+  let out: Buffer;
+  try {
+    out = await optimizeImage(buf, dir);
+  } catch {
+    return { error: 'خواندن عکس ممکن نشد. فایل را دوباره ذخیره یا فایل دیگری انتخاب کنید.' };
+  }
+
+  const name = `${dir}_${crypto.randomBytes(8).toString('hex')}.webp`;
   const folder = path.join(UPLOAD_ROOT, dir);
   await fs.mkdir(folder, { recursive: true });
-  await fs.writeFile(path.join(folder, name), buf);
+  await fs.writeFile(path.join(folder, name), out);
   return { name };
 }
 

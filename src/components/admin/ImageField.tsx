@@ -54,7 +54,7 @@ export default function ImageField({
               setPreview(f ? URL.createObjectURL(f) : null);
             }}
           />
-          <small>{fileName || hint || 'JPG، PNG یا WebP، حداکثر ۵ مگابایت'}</small>
+          <small>{fileName || hint || 'JPG، PNG یا WebP، حداکثر ۱۵ مگابایت؛ حجم خودکار کم می‌شود'}</small>
           {removeName && current && !preview && (
             <label className="a-inline-check">
               <input type="checkbox" name={removeName} /> حذف تصویر فعلی
