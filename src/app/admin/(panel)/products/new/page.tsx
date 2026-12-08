@@ -8,14 +8,7 @@ export default function NewProductPage() {
   const categories = db.prepare('SELECT * FROM categories ORDER BY name ASC').all() as Category[];
   return (
     <>
-      <AdminHeader
-        title="افزودن محصول"
-        subtitle="اطلاعات محصول جدید را وارد کنید."
-        links={[
-          { href: '/admin/products', label: 'بازگشت به محصولات' },
-          { href: '/admin', label: 'داشبورد' },
-        ]}
-      />
+      <AdminHeader title="افزودن محصول" subtitle="اطلاعات محصول جدید را وارد کنید." back={{ href: '/admin/products', label: 'محصولات' }} />
       <ProductForm categories={categories} />
     </>
   );

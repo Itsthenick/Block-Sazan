@@ -15,11 +15,7 @@ export default async function EditSectionPage({ params }: { params: Promise<{ id
 
   return (
     <>
-      <AdminHeader
-        title="ویرایش بخش"
-        subtitle="اطلاعات بخش صفحه اصلی را ویرایش کنید."
-        links={[{ href: '/admin/homepage', label: 'بازگشت' }]}
-      />
+      <AdminHeader title={section.title} subtitle="ویرایش بخش صفحه اصلی" back={{ href: '/admin/homepage', label: 'صفحه اصلی' }} />
       <SectionForm section={section} />
     </>
   );

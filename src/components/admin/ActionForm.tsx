@@ -23,9 +23,11 @@ export default function ActionForm({
 }) {
   const [state, formAction, pending] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (state?.success && resetOnSuccess) ref.current?.reset();
+    if (state) alertRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [state, resetOnSuccess]);
 
   return (
@@ -33,15 +35,18 @@ export default function ActionForm({
       ref={ref}
       className={className}
       encType={multipart ? 'multipart/form-data' : undefined}
+      aria-busy={pending}
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         startTransition(() => formAction(fd));
       }}
     >
-      {state?.error && <p className="alert error">{state.error}</p>}
-      {state?.success && <p className="alert success">{state.success}</p>}
-      <fieldset disabled={pending} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+      <div ref={alertRef} role="status">
+        {state?.error && <p className="alert error">{state.error}</p>}
+        {state?.success && <p className="alert success">{state.success}</p>}
+      </div>
+      <fieldset disabled={pending} className="a-fieldset">
         {children}
       </fieldset>
     </form>

@@ -6,11 +6,7 @@ export const metadata = { title: 'افزودن بخش صفحه اصلی' };
 export default function NewSectionPage() {
   return (
     <>
-      <AdminHeader
-        title="افزودن بخش جدید"
-        subtitle="بخش جدید برای صفحه اصلی ایجاد کنید."
-        links={[{ href: '/admin/homepage', label: 'بازگشت' }]}
-      />
+      <AdminHeader title="افزودن بخش" subtitle="بخش جدیدی برای صفحه اصلی بسازید." back={{ href: '/admin/homepage', label: 'صفحه اصلی' }} />
       <SectionForm />
     </>
   );

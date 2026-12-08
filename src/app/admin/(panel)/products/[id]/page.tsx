@@ -15,12 +15,10 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   return (
     <>
       <AdminHeader
-        title="ویرایش محصول"
-        subtitle="اطلاعات محصول را ویرایش کنید."
-        links={[
-          { href: `/admin/products/${product.id}/images`, label: 'گالری تصاویر' },
-          { href: '/admin/products', label: 'بازگشت' },
-        ]}
+        title={product.title}
+        subtitle="ویرایش اطلاعات محصول"
+        back={{ href: '/admin/products', label: 'محصولات' }}
+        links={[{ href: `/admin/products/${product.id}/images`, label: 'گالری تصاویر', icon: 'images' }]}
       />
       <ProductForm product={product} categories={categories} />
     </>

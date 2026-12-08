@@ -1,39 +1,35 @@
 import ActionForm from './ActionForm';
+import Field, { Card, Check } from './Field';
+import ImageField from './ImageField';
 import { saveSection } from '@/app/admin/actions/content';
 import { uploadUrl } from '@/lib/uploads';
 import type { HomepageSection } from '@/lib/db';
 
 export default function SectionForm({ section }: { section?: HomepageSection }) {
-  const preview = uploadUrl('homepage', section?.image);
   return (
-    <div className="card form-card">
-      <ActionForm action={saveSection.bind(null, section?.id ?? null)} multipart>
-        <div className="input-group">
-          <input type="text" name="title" defaultValue={section?.title} placeholder="عنوان بخش" required />
+    <ActionForm action={saveSection.bind(null, section?.id ?? null)} multipart>
+      <Card title="محتوای بخش">
+        <div className="a-grid">
+          <Field label="عنوان" htmlFor="title" full>
+            <input id="title" type="text" name="title" defaultValue={section?.title} required />
+          </Field>
+          <Field label="توضیحات" htmlFor="description" full>
+            <textarea id="description" name="description" defaultValue={section?.description ?? ''} rows={5} />
+          </Field>
+          <ImageField name="image" label="تصویر" current={uploadUrl('homepage', section?.image)} wide />
         </div>
-        <div className="input-group">
-          <textarea name="description" defaultValue={section?.description ?? ''} placeholder="توضیحات بخش" />
+      </Card>
+      <Card title="نمایش در سایت">
+        <div className="a-grid">
+          <Check name="is_active" label="نمایش در سایت" defaultChecked={section ? !!section.is_active : true} />
+          <Field label="ترتیب نمایش" htmlFor="sort_order" hint="عدد کمتر، بالاتر نمایش داده می‌شود.">
+            <input id="sort_order" type="number" name="sort_order" defaultValue={section?.sort_order ?? ''} placeholder="1" />
+          </Field>
         </div>
-        {preview && (
-          <div className="current-preview">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={preview} alt={section?.title} />
-          </div>
-        )}
-        <div className="input-group">
-          <input type="file" name="image" accept="image/png, image/jpeg, image/webp" />
-        </div>
-        <div className="input-group">
-          <input type="number" name="sort_order" defaultValue={section?.sort_order ?? ''} placeholder="ترتیب نمایش" />
-        </div>
-        <label className="checkbox-label">
-          <input type="checkbox" name="is_active" defaultChecked={section ? !!section.is_active : true} />
-          نمایش در سایت
-        </label>
-        <button type="submit" className="btn" style={{ marginTop: 20 }}>
-          {section ? 'ذخیره تغییرات' : 'ذخیره بخش'}
-        </button>
-      </ActionForm>
-    </div>
+      </Card>
+      <button type="submit" className="a-btn primary">
+        {section ? 'ذخیره تغییرات' : 'ذخیره بخش'}
+      </button>
+    </ActionForm>
   );
 }
